@@ -84,6 +84,8 @@ class AttendancePunchPolicy
             $option['reason'] ?? 'Este registro no está permitido en este momento.',
             $option['last_registered_at'],
             $options->values()->all(),
+            $user->name,
+            $user->payrollProfile?->employee_number,
         );
     }
 
