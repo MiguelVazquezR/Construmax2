@@ -393,6 +393,8 @@ class KioskAttendanceTest extends TestCase
         ], $this->deviceHeaders())
             ->assertStatus(422)
             ->assertJsonPath('code', 'attendance_punch_not_allowed')
+            ->assertJsonPath('user_name', 'Juan Pérez')
+            ->assertJsonPath('employee_number', 'EMP-0100')
             ->assertJsonValidationErrors('type')
             ->assertJsonPath('options.0.allowed', false)
             ->assertJsonPath('options.0.last_registered_at', now()->format('H:i'));
