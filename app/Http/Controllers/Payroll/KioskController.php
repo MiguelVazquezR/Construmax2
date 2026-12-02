@@ -456,6 +456,8 @@ class KioskController extends Controller
             'code' => 'attendance_punch_not_allowed',
             'type' => $exception->punchType,
             'last_registered_at' => $exception->lastRegisteredAt,
+            'user_name' => $exception->userName,
+            'employee_number' => $exception->employeeNumber,
             'options' => $exception->options,
             'errors' => [
                 'type' => [$exception->getMessage()],

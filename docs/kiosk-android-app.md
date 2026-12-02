@@ -333,6 +333,9 @@ Every error is JSON. Two shapes exist:
 **`403` never happens in this API**: the device is not authorized (§3.1), so there is no
 “device not authorized” screen to build.
 
+A `422` whose body carries `code: attendance_punch_not_allowed` is the one exception to the table:
+open the rejection dialog described in §5.1 and ignore `errors.*`.
+
 Validation keys the app will see, mapped to their UI slot:
 
 | Key | Shown in |
@@ -346,6 +349,39 @@ Validation keys the app will see, mapped to their UI slot:
 
 **Never lose the collaborator's data:** on any 4xx keep the selected punch type and, for the face
 method, let them retake the photo without starting over.
+
+### 5.1 `422` with `code: attendance_punch_not_allowed` — the punch is out of sequence
+
+A duplicate or out-of-order punch is **not** a plain validation error: it carries the identified
+collaborator and the state of the six punch types, so the app can open a dedicated dialog instead
+of an inline banner.
+
+```json
+{
+  "message": "Ya registraste tu entrada a las 09:14. Selecciona otro tipo de registro.",
+  "code": "attendance_punch_not_allowed",
+  "type": "check_in",
+  "last_registered_at": "09:14",
+  "user_name": "Juan Pérez",
+  "employee_number": "EMP-0100",
+  "options": [
+    { "type": "check_in", "label": "Entrada", "allowed": false,
+      "reason": "Ya registraste tu entrada a las 09:14. Selecciona otro tipo de registro.",
+      "last_registered_at": "09:14" }
+  ],
+  "errors": { "type": ["Ya registraste tu entrada a las 09:14. Selecciona otro tipo de registro."] }
+}
+```
+
+| Field | Type | Meaning |
+|-------|------|---------|
+| `message` | string | Reason, already worded for the collaborator. |
+| `code` | string | Always `attendance_punch_not_allowed`. Detect by `code`, never by status or text. |
+| `type` | string | Rejected punch type. |
+| `last_registered_at` | `HH:mm` \| `null` | Last punch **of that same type** today. `null` = rejected for ordering. |
+| `user_name` | string \| `null` | Collaborator identified for the rejected punch. Treat it as optional: an older deployment does not send it, and the app cannot guess a name for the face flow. |
+| `employee_number` | string \| `null` | Employee number of that collaborator (`null` when the profile has none). Optional too: for the keypad flow the app can fall back to the typed number. |
+| `options` | array | State of the six punch types (`type`, `label`, `allowed`, `reason`, `last_registered_at`). |
 
 ---
 
