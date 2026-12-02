@@ -276,6 +276,8 @@ class ApiKioskTest extends TestCase
             ->assertJsonPath('code', 'attendance_punch_not_allowed')
             ->assertJsonPath('type', AttendanceLog::TYPE_CHECK_IN)
             ->assertJsonPath('last_registered_at', $registeredAt)
+            ->assertJsonPath('user_name', 'Juan Pérez')
+            ->assertJsonPath('employee_number', 'EMP-0100')
             ->assertJsonValidationErrors('type')
             ->assertJsonPath('options.0.allowed', false)
             ->assertJsonPath('options.0.last_registered_at', $registeredAt);
@@ -334,6 +336,8 @@ class ApiKioskTest extends TestCase
             ->assertStatus(422)
             ->assertJsonPath('code', 'attendance_punch_not_allowed')
             ->assertJsonPath('type', AttendanceLog::TYPE_CHECK_IN)
+            ->assertJsonPath('user_name', 'Juan Pérez')
+            ->assertJsonPath('employee_number', 'EMP-0100')
             ->assertJsonValidationErrors('type');
 
         $this->assertDatabaseCount('attendance_logs', 1);
