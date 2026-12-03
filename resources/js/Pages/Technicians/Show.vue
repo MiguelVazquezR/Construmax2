@@ -29,6 +29,7 @@ import DocumentsTab from './Partials/DocumentsTab.vue';
 import PaymentsTab from './Partials/PaymentsTab.vue'; // Nuevo componente
 import BankAccountsTab from './Partials/BankAccountsTab.vue';
 import ShiftSummaryPopover from '@/Components/Payroll/ShiftSummaryPopover.vue';
+import CmiTag from '@/Components/Users/CmiTag.vue';
 
 const { can } = usePermissions();
 
@@ -192,6 +193,7 @@ const getWhatsappUrl = (phone) => {
                                 <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white">
                                     {{ technician.user.name }}
                                 </h1>
+                                <CmiTag v-if="technician.user.is_cmi" size="default" />
                                 <el-tag v-if="technician.is_internal" type="info" size="small" effect="plain" class="border-blue-200 text-blue-600">
                                     INTERNO
                                 </el-tag>

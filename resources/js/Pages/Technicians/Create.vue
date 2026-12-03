@@ -37,6 +37,7 @@ const form = useForm({
     // Datos Técnico
     secondary_phone: '',
     is_internal: false,
+    is_cmi: false,
     
     // Geolocalización
     state: '',

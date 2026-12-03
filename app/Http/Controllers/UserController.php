@@ -85,6 +85,7 @@ class UserController extends Controller
             'phone' => 'required|string|max:20',
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'remove_photo' => ['sometimes', 'boolean'],
+            'is_cmi' => ['sometimes', 'boolean'],
             ...$this->payrollRules($request),
         ], $this->payrollMessages());
 
@@ -97,6 +98,7 @@ class UserController extends Controller
                 'email' => $validated['email'],
                 'password' => Hash::make($validated['password']),
                 'is_active' => true,
+                'is_cmi' => $request->boolean('is_cmi'),
             ]);
 
             // Asignar roles (Spatie)
@@ -176,6 +178,7 @@ class UserController extends Controller
             'phone' => 'required|string|max:20',
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'remove_photo' => ['sometimes', 'boolean'],
+            'is_cmi' => ['sometimes', 'boolean'],
             ...$this->payrollRules($request, $user),
         ], $this->payrollMessages());
 
@@ -186,6 +189,7 @@ class UserController extends Controller
             $userData = [
                 'name' => $validated['name'],
                 'email' => $validated['email'],
+                'is_cmi' => $request->boolean('is_cmi'),
             ];
 
             if (! empty($validated['password'])) {

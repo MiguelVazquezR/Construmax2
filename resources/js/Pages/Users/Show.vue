@@ -8,6 +8,7 @@ import VacationAdjustmentDialog from '@/Components/Payroll/VacationAdjustmentDia
 import VacationMovementMenu from '@/Components/Payroll/VacationMovementMenu.vue';
 import VacationPeriodDialog from '@/Components/Payroll/VacationPeriodDialog.vue';
 import UserStatusDialog from '@/Components/Users/UserStatusDialog.vue';
+import CmiTag from '@/Components/Users/CmiTag.vue';
 import { ElMessageBox } from 'element-plus';
 import { useFlashMessages } from '@/Composables/useFlashMessages';
 import { usePermissions } from '@/Composables/usePermissions';
@@ -239,6 +240,7 @@ const removePeriod = (period) => {
                     <div>
                         <div class="flex items-center gap-3 mb-1">
                             <h3 class="text-2xl font-bold text-gray-900 dark:text-white">{{ user.name }}</h3>
+                            <CmiTag v-if="user.is_cmi" size="default" />
                             <el-tag :type="user.is_active ? 'success' : 'danger'" size="small" effect="dark" class="rounded-full">
                                 {{ user.is_active ? 'Activo' : 'Baja' }}
                             </el-tag>
@@ -284,7 +286,10 @@ const removePeriod = (period) => {
                                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
                                     <div class="rounded-xl border border-gray-100 dark:border-[#2b2b2e] bg-gray-50/60 dark:bg-[#252529]/60 px-4 py-3">
                                         <p class="text-[11px] uppercase tracking-wider text-gray-400 font-bold">Nombre</p>
-                                        <p class="mt-1 text-sm font-semibold text-gray-800 dark:text-gray-100 truncate" :title="user.name">{{ user.name }}</p>
+                                        <div class="mt-1 flex items-center gap-2 min-w-0">
+                                            <p class="text-sm font-semibold text-gray-800 dark:text-gray-100 truncate" :title="user.name">{{ user.name }}</p>
+                                            <CmiTag v-if="user.is_cmi" />
+                                        </div>
                                     </div>
 
                                     <div class="rounded-xl border border-gray-100 dark:border-[#2b2b2e] bg-gray-50/60 dark:bg-[#252529]/60 px-4 py-3">

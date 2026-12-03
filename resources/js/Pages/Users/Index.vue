@@ -5,6 +5,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import { debounce } from 'lodash';
 import { ElMessageBox, ElMessage } from 'element-plus';
 import UserStatusDialog from '@/Components/Users/UserStatusDialog.vue';
+import CmiTag from '@/Components/Users/CmiTag.vue';
 import { usePermissions } from '@/Composables/usePermissions';
 
 const { can } = usePermissions();
@@ -169,7 +170,10 @@ watch(search, (val) => {
                                 <div class="flex items-center gap-3">
                                     <el-avatar :size="32" :src="scope.row.profile_photo_url" />
                                     <div class="flex flex-col">
-                                        <span class="font-medium text-gray-800 dark:text-gray-200">{{ scope.row.name }}</span>
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-medium text-gray-800 dark:text-gray-200">{{ scope.row.name }}</span>
+                                            <CmiTag v-if="scope.row.is_cmi" />
+                                        </div>
                                         <span class="text-xs text-gray-500">{{ scope.row.email }}</span>
                                     </div>
                                 </div>
@@ -252,7 +256,10 @@ watch(search, (val) => {
                             <div class="flex items-center gap-3">
                                 <el-avatar :size="40" :src="user.profile_photo_url" />
                                 <div>
-                                    <h3 class="font-bold text-gray-800 dark:text-gray-200">{{ user.name }}</h3>
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="font-bold text-gray-800 dark:text-gray-200">{{ user.name }}</h3>
+                                        <CmiTag v-if="user.is_cmi" />
+                                    </div>
                                     <p class="text-xs text-gray-500">{{ user.email }}</p>
                                 </div>
                             </div>

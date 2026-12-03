@@ -108,6 +108,30 @@ class UserControllerTest extends TestCase
         $this->assertDatabaseHas('employees', ['department' => 'IT']);
     }
 
+    public function test_store_marks_the_user_as_cmi_collaborator(): void
+    {
+        $role = Role::create(['name' => 'Operator', 'guard_name' => 'web']);
+
+        $this->actingAs($this->admin)
+            ->post(route('users.store'), [
+                'name' => 'CMI User',
+                'email' => 'cmi.user@test.com',
+                'password' => 'Password123!',
+                'password_confirmation' => 'Password123!',
+                'roles' => ['Operator'],
+                'department' => 'IT',
+                'position' => 'Developer',
+                'phone' => '8112345678',
+                'is_cmi' => true,
+            ])
+            ->assertRedirect(route('users.index'));
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'cmi.user@test.com',
+            'is_cmi' => true,
+        ]);
+    }
+
     public function test_store_fails_validation_without_required_fields(): void
     {
         $this->actingAs($this->admin)
@@ -215,6 +239,35 @@ class UserControllerTest extends TestCase
         $this->assertDatabaseHas('employees', [
             'user_id' => $user->id,
             'department' => 'New Dept',
+        ]);
+    }
+
+    public function test_update_changes_the_cmi_flag_of_the_user(): void
+    {
+        $role = Role::create(['name' => 'Editor', 'guard_name' => 'web']);
+
+        $user = User::factory()->create(['is_cmi' => true, 'is_active' => true]);
+        $user->employee()->create([
+            'department' => 'Old Dept',
+            'position' => 'Old Pos',
+            'phone' => '0000000000',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->put(route('users.update', $user), [
+                'name' => $user->name,
+                'email' => $user->email,
+                'roles' => ['Editor'],
+                'department' => 'Old Dept',
+                'position' => 'Old Pos',
+                'phone' => '8112345678',
+                'is_cmi' => false,
+            ])
+            ->assertRedirect(route('users.index'));
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'is_cmi' => false,
         ]);
     }
 

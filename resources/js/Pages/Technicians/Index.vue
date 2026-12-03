@@ -18,6 +18,7 @@ import {
     InfoFilled
 } from '@element-plus/icons-vue';
 import { usePermissions } from '@/Composables/usePermissions';
+import CmiTag from '@/Components/Users/CmiTag.vue';
 import TechnicianDismissDialog from '@/Components/Technicians/TechnicianDismissDialog.vue';
 
 const { can } = usePermissions();
@@ -299,6 +300,7 @@ watch(search, () => {
                                         <span class="font-bold text-gray-800 dark:text-gray-200 text-sm flex items-center gap-1">
                                             {{ scope.row.user.name }}
                                             <el-tag v-if="scope.row.is_internal" size="small" type="info" effect="plain" class="ml-1 scale-90">Interno</el-tag>
+                                            <CmiTag v-if="scope.row.user.is_cmi" class="ml-1" />
                                         </span>
                                         <span class="text-xs text-gray-500">{{ scope.row.user.email }}</span>
                                     </div>
@@ -415,6 +417,7 @@ watch(search, () => {
                                 <div>
                                     <h3 class="font-bold text-gray-800 dark:text-gray-200 text-sm flex items-center gap-2">
                                         {{ tech.user.name }}
+                                        <CmiTag v-if="tech.user.is_cmi" />
                                         <el-tag
                                             v-if="tech.level"
                                             size="small"

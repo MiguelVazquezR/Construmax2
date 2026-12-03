@@ -5,6 +5,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import VacationAdjustmentDialog from '@/Components/Payroll/VacationAdjustmentDialog.vue';
 import VacationMovementMenu from '@/Components/Payroll/VacationMovementMenu.vue';
 import VacationPeriodDialog from '@/Components/Payroll/VacationPeriodDialog.vue';
+import CmiTag from '@/Components/Users/CmiTag.vue';
 import { ElMessageBox } from 'element-plus';
 import { Plus, CircleCheck, Close, Calendar, Delete, Edit, Promotion } from '@element-plus/icons-vue';
 import { useFlashMessages } from '@/Composables/useFlashMessages';
@@ -264,7 +265,10 @@ const initialsOf = (name) => {
                                 <el-option v-for="user in userOptions" :key="user.id" :label="user.name" :value="user.id">
                                     <div class="flex items-center justify-between gap-3">
                                         <span>{{ user.name }}</span>
-                                        <el-tag v-if="user.is_technician" size="small" type="info" effect="plain">Técnico</el-tag>
+                                        <div class="flex items-center gap-1">
+                                            <CmiTag v-if="user.is_cmi" />
+                                            <el-tag v-if="user.is_technician" size="small" type="info" effect="plain">Técnico</el-tag>
+                                        </div>
                                     </div>
                                 </el-option>
                             </el-select>
@@ -387,7 +391,10 @@ const initialsOf = (name) => {
                                 <el-option v-for="user in userOptions" :key="user.id" :label="user.name" :value="user.id">
                                     <div class="flex items-center justify-between gap-3">
                                         <span>{{ user.name }}</span>
-                                        <el-tag v-if="user.is_technician" size="small" type="info" effect="plain">Técnico</el-tag>
+                                        <div class="flex items-center gap-1">
+                                            <CmiTag v-if="user.is_cmi" />
+                                            <el-tag v-if="user.is_technician" size="small" type="info" effect="plain">Técnico</el-tag>
+                                        </div>
                                     </div>
                                 </el-option>
                             </el-select>
@@ -603,7 +610,10 @@ const initialsOf = (name) => {
                         <el-option v-for="user in users" :key="user.id" :label="user.name" :value="user.id">
                             <div class="flex items-center justify-between gap-3">
                                 <span>{{ user.name }}</span>
-                                <el-tag v-if="user.is_technician" size="small" type="info" effect="plain">Técnico</el-tag>
+                                <div class="flex items-center gap-1">
+                                    <CmiTag v-if="user.is_cmi" />
+                                    <el-tag v-if="user.is_technician" size="small" type="info" effect="plain">Técnico</el-tag>
+                                </div>
                             </div>
                         </el-option>
                     </el-select>

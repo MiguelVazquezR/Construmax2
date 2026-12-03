@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import { Back, Calendar, ChatDotRound, Printer, User, Warning } from '@element-plus/icons-vue';
+import CmiTag from '@/Components/Users/CmiTag.vue';
 
 const props = defineProps({
     period: Object,
@@ -269,7 +270,10 @@ const goBack = () => {
                     <el-table-column label="Colaborador" min-width="230">
                         <template #default="scope">
                             <div>
-                                <p class="font-semibold text-gray-800">{{ scope.row.user_name }}</p>
+                                <div class="flex items-center gap-2">
+                                    <p class="font-semibold text-gray-800">{{ scope.row.user_name }}</p>
+                                    <CmiTag v-if="scope.row.user_is_cmi" />
+                                </div>
                                 <p class="text-xs text-gray-500 mt-0.5">{{ subtitleOf(scope.row) }}</p>
                                 <div
                                     v-if="scope.row.attendance_tracked === false || scope.row.termination_date"

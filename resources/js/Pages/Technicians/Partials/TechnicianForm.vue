@@ -249,6 +249,20 @@ const mexicoStates = [
                             </div>
                         </el-form-item>
 
+                        <el-form-item label="Empresa del colaborador" class="md:col-span-2">
+                            <div class="flex items-center h-10">
+                                <el-switch
+                                    v-model="form.is_cmi"
+                                    active-text="Colaborador CMI"
+                                    inactive-text="Colaborador Construmax"
+                                    style="--el-switch-on-color: #7e22ce;"
+                                />
+                            </div>
+                            <div class="mt-2 text-xs text-gray-500 bg-gray-50 dark:bg-[#252529] p-3 rounded border border-gray-100 dark:border-[#3f3f46]">
+                                Actívalo cuando el colaborador pertenezca a la empresa CMI, para identificarlo con la etiqueta morada en los listados y en la nómina.
+                            </div>
+                        </el-form-item>
+
                         <el-form-item label="Teléfono secundario (emergencias)" prop="secondary_phone">
                             <el-input v-model="form.secondary_phone" placeholder="Opcional" />
                         </el-form-item>

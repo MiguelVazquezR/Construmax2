@@ -77,6 +77,27 @@ class TechnicianControllerTest extends TestCase
         $this->assertDatabaseHas('technicians', ['phone' => '8112345678']);
     }
 
+    public function test_store_marks_the_technician_user_as_cmi_collaborator(): void
+    {
+        $this->actingAs($this->user)
+            ->post(route('technicians.store'), [
+                'name' => 'CMI Technician',
+                'email' => 'cmi.tech@test.com',
+                'phone' => '8112345678',
+                'is_internal' => false,
+                'is_cmi' => true,
+                'state' => 'Nuevo León',
+                'city' => 'Monterrey',
+                'specialties' => ['Electricidad baja tensión'],
+            ])
+            ->assertRedirect(route('technicians.index'));
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'cmi.tech@test.com',
+            'is_cmi' => true,
+        ]);
+    }
+
     public function test_store_creates_an_active_internal_technician_with_assigned_roles(): void
     {
         $role = Role::create(['name' => 'technician', 'guard_name' => 'web']);
@@ -203,6 +224,26 @@ class TechnicianControllerTest extends TestCase
         $this->assertDatabaseHas('technicians', [
             'id' => $technician->id,
             'phone' => '8198765432',
+        ]);
+    }
+
+    public function test_update_changes_the_cmi_flag_of_the_technician(): void
+    {
+        $techUser = User::factory()->externalTechnician()->create(['is_cmi' => true]);
+        $technician = $techUser->technician;
+
+        $this->actingAs($this->user)
+            ->put(route('technicians.update', $technician), [
+                'name' => $techUser->name,
+                'phone' => $technician->phone,
+                'status' => 'Activo',
+                'is_cmi' => false,
+            ])
+            ->assertRedirect(route('technicians.show', $technician->id));
+
+        $this->assertDatabaseHas('users', [
+            'id' => $techUser->id,
+            'is_cmi' => false,
         ]);
     }
 
