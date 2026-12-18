@@ -7,10 +7,50 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class CostService
 {
+    /**
+     * Ticket statuses available in the costs filter, in pipeline order.
+     */
+    public const TICKET_STATUSES = [
+        'Borrador',
+        'Por programar',
+        'Programado',
+        'Levantamiento',
+        'Catálogo',
+        'Pendiente de aprobación',
+        'Proceso de ejecución',
+        'Ejecutado',
+        'Finalizado',
+        'Facturado',
+        'Pagado',
+        'Cancelado',
+    ];
+
+    /**
+     * Ticket statuses shown by default in the costs list. Billing and closing
+     * statuses stay hidden until the user explicitly selects them.
+     */
+    public const DEFAULT_TICKET_STATUSES = [
+        'Catálogo',
+        'Pendiente de aprobación',
+        'Proceso de ejecución',
+        'Ejecutado',
+    ];
+
     public function getBudgetsForCosting(array $filters): LengthAwarePaginator
     {
+        $statuses = $this->resolveTicketStatuses($filters['statuses'] ?? null);
+
         return Budget::with(['ticket.customer', 'ticket.branch', 'ticket.contact', 'latestCatalog.approver'])
-            ->whereHas('ticket', fn ($q) => $q->where('status', '!=', 'Cancelado'))
+            ->whereHas('ticket', function ($query) use ($statuses) {
+                if ($statuses === null) {
+                    // "All statuses": cancelled tickets stay out of the costs area.
+                    $query->where('status', '!=', 'Cancelado');
+
+                    return;
+                }
+
+                $query->whereIn('status', $statuses);
+            })
             ->when($filters['search'] ?? null, function ($query, $search) {
                 $query->whereHas('ticket', function ($q) use ($search) {
                     $q->where('name', 'like', '%' . $search . '%')
@@ -99,6 +139,27 @@ class CostService
                     'ticket_important_note' => $budget->ticket->important_note ?? null,
                 ];
             });
+    }
+
+    /**
+     * Normalize the ticket status filter sent by the frontend.
+     *
+     * Returns null when every status should be shown, or the list of statuses
+     * to include. Missing, empty or unknown values fall back to the defaults.
+     *
+     * @return array<int, string>|null
+     */
+    private function resolveTicketStatuses(mixed $value): ?array
+    {
+        $statuses = array_values(array_filter((array) ($value ?? self::DEFAULT_TICKET_STATUSES)));
+
+        if (in_array('all', $statuses, true)) {
+            return null;
+        }
+
+        $statuses = array_values(array_intersect($statuses, self::TICKET_STATUSES));
+
+        return $statuses === [] ? self::DEFAULT_TICKET_STATUSES : $statuses;
     }
 
     public function getBudgetCatalogDetails(Budget $budget): array
