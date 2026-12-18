@@ -28,7 +28,9 @@ class CostController extends Controller
 
         return Inertia::render('Costs/Index', [
             'budgets' => $budgets,
-            'filters' => $request->only(['search', 'catalog', 'branch']),
+            'filters' => $request->only(['search', 'catalog', 'branch', 'statuses']),
+            'ticketStatuses' => CostService::TICKET_STATUSES,
+            'defaultTicketStatuses' => CostService::DEFAULT_TICKET_STATUSES,
             'canTransfer' => $request->user()->can('costs.transfer'),
         ]);
     }

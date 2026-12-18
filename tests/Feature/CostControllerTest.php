@@ -65,12 +65,12 @@ class CostControllerTest extends TestCase
             'country' => 'Estados Unidos',
         ]);
 
-        $ticketA = Ticket::factory()->withStatus('Borrador')->create([
+        $ticketA = Ticket::factory()->withStatus('Catálogo')->create([
             'customer_branch_id' => $branchA->id,
             'name'               => 'Proyecto Alpha',
         ]);
 
-        $ticketB = Ticket::factory()->withStatus('Borrador')->create([
+        $ticketB = Ticket::factory()->withStatus('Catálogo')->create([
             'customer_branch_id' => $branchB->id,
             'name'               => 'Proyecto Beta',
         ]);
@@ -94,6 +94,64 @@ class CostControllerTest extends TestCase
                 ->component('Costs/Index')
                 ->has('budgets.data', 1)
                 ->where('budgets.data.0.id', $budgetA->id)
+            );
+    }
+
+    public function test_index_shows_only_default_ticket_statuses(): void
+    {
+        $defaultStatuses = ['Catálogo', 'Pendiente de aprobación', 'Proceso de ejecución', 'Ejecutado'];
+
+        foreach ([...$defaultStatuses, 'Facturado', 'Pagado', 'Levantamiento', 'Cancelado'] as $status) {
+            $ticket = Ticket::factory()->withStatus($status)->create();
+            Budget::factory()->create(['ticket_id' => $ticket->id]);
+        }
+
+        $this->actingAs($this->user)
+            ->get(route('costs.index', ['catalog' => 'all']))
+            ->assertInertia(fn ($page) => $page
+                ->component('Costs/Index')
+                ->has('budgets.data', 4)
+                ->where('budgets.data', fn ($rows) => $rows->pluck('status')->sort()->values()->all()
+                    === collect($defaultStatuses)->sort()->values()->all())
+                ->where('defaultTicketStatuses', $defaultStatuses)
+            );
+    }
+
+    public function test_index_filters_by_multiple_ticket_statuses(): void
+    {
+        $statuses = ['Facturado', 'Proceso de ejecución'];
+
+        foreach ([...$statuses, 'Catálogo', 'Pagado'] as $status) {
+            $ticket = Ticket::factory()->withStatus($status)->create();
+            Budget::factory()->create(['ticket_id' => $ticket->id]);
+        }
+
+        $this->actingAs($this->user)
+            ->get(route('costs.index', ['catalog' => 'all', 'statuses' => $statuses]))
+            ->assertInertia(fn ($page) => $page
+                ->component('Costs/Index')
+                ->has('budgets.data', 2)
+                ->where('budgets.data', fn ($rows) => $rows->pluck('status')->sort()->values()->all()
+                    === collect($statuses)->sort()->values()->all())
+            );
+    }
+
+    public function test_index_shows_all_ticket_statuses_except_cancelled_when_all_is_selected(): void
+    {
+        $statuses = ['Facturado', 'Catálogo', 'Pagado', 'Cancelado'];
+
+        foreach ($statuses as $status) {
+            $ticket = Ticket::factory()->withStatus($status)->create();
+            Budget::factory()->create(['ticket_id' => $ticket->id]);
+        }
+
+        $this->actingAs($this->user)
+            ->get(route('costs.index', ['catalog' => 'all', 'statuses' => ['all']]))
+            ->assertInertia(fn ($page) => $page
+                ->component('Costs/Index')
+                ->has('budgets.data', 3)
+                ->where('budgets.data', fn ($rows) => $rows->pluck('status')->sort()->values()->all()
+                    === collect(['Facturado', 'Catálogo', 'Pagado'])->sort()->values()->all())
             );
     }
 

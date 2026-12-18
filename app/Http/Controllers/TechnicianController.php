@@ -132,6 +132,7 @@ class TechnicianController extends Controller
             'internal_notes' => 'nullable|string',
             'tax_file' => 'nullable|file|mimes:pdf,jpg,png|max:5120',
             'rating_avg' => 'nullable|numeric|min:0|max:5',
+            'is_cmi' => 'sometimes|boolean',
             ...$this->payrollRules($request),
         ], $this->payrollMessages());
 
@@ -154,6 +155,7 @@ class TechnicianController extends Controller
                     ? Hash::make($validated['password'])
                     : Hash::make(Str::random(12)),
                 'is_active' => $isInternal,
+                'is_cmi' => $request->boolean('is_cmi'),
             ]);
 
             $optimizedPhotoPath = $request->hasFile('photo')
@@ -319,6 +321,7 @@ class TechnicianController extends Controller
             'internal_notes' => 'nullable|string',
             'rating_avg' => 'nullable|numeric|min:0|max:5',
             'tax_file' => 'nullable|file|mimes:pdf,jpg,png|max:5120', // CORRECCIÓN 1: Faltaba validar el archivo
+            'is_cmi' => 'sometimes|boolean',
             ...$this->payrollRules($request, $technician),
         ], $this->payrollMessages());
 
@@ -340,6 +343,7 @@ class TechnicianController extends Controller
                 'is_active' => $isInternal
                     ? (! $technician->is_internal || $technician->user->is_active || $technician->status !== 'Inactivo')
                     : false,
+                'is_cmi' => $request->boolean('is_cmi'),
             ];
 
             if ($isInternal && ! empty($validated['password'])) {

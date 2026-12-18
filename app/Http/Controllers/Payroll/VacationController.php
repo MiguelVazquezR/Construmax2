@@ -64,6 +64,7 @@ class VacationController extends Controller
                 'id' => $selectedUser->id,
                 'name' => $selectedUser->name,
                 'is_technician' => $selectedUser->technician !== null,
+                'is_cmi' => (bool) $selectedUser->is_cmi,
             ] : null,
             'selectedUserId' => $selectedUserId,
             'filters' => [
@@ -179,11 +180,12 @@ class VacationController extends Controller
                 ->orWhere('is_payroll_subject', true)))
             ->with('technician:id,user_id')
             ->orderBy('name')
-            ->get(['id', 'name'])
+            ->get(['id', 'name', 'is_cmi'])
             ->map(fn (User $user) => [
                 'id' => $user->id,
                 'name' => $user->name,
                 'is_technician' => $user->technician !== null,
+                'is_cmi' => (bool) $user->is_cmi,
             ]);
     }
 }

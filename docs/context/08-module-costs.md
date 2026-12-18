@@ -68,7 +68,8 @@ POST /costs/{budget}/catalog/{catalog}/approve      costs.approve-catalog
 - On approval: catalog status → `approved`, ticket status → `Catálogo`, notification sent to seller
 - There is no rejection flow — if adjustments are needed, create a new version (which resets to pending)
 - Print views show a large "ESPERANDO APROBACIÓN" watermark overlay when catalog is not approved
-- Filters in costs index default to `Pendientes de aprobación`; other options: `Aprobados`, `Todos`, `Sin catálogo`
+- Catalog filter in costs index defaults to `Sin catálogo`, `Pendientes de aprobación` and `Pendientes de actualización`; `Aprobados` is optional
+- Ticket status filter in costs index is multi-select and defaults to `Catálogo`, `Pendiente de aprobación`, `Proceso de ejecución` and `Ejecutado`; billing/closing statuses (`Facturado`, `Pagado`, etc.) are hidden until explicitly selected. `Cancelado` tickets are always excluded from the costs area.
 
 ### Empeño Fácil mode
 - Activated when the customer ID is 2 (hardcoded **on the frontend** — `Costs/Show.vue` checks `customer.id === 2`)
@@ -88,8 +89,8 @@ POST /costs/{budget}/catalog/{catalog}/approve      costs.approve-catalog
 
 ### `Costs/Index.vue`
 - Lists budgets with catalog info
-- Filters: search, approval status (Pendientes de aprobación/Aprobados/Todos/Sin catálogo), branch
-- Default filter: Pendientes de aprobación
+- Filters: search, catalog status (Sin catálogo/Pendientes de aprobación/Pendientes de actualización/Aprobados), branch, ticket status (multi-select)
+- Default ticket statuses: Catálogo, Pendiente de aprobación, Proceso de ejecución, Ejecutado
 - Each row shows: ticket folio (clickable link to ticket if user has `tickets.index` permission), customer, branch, catalog status + approved by, total
 - Approve button for users with `costs.approve` permission (only on pending catalogs)
 - Info alert explaining the no-rejection flow (create new version instead)
