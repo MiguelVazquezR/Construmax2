@@ -7,6 +7,7 @@ import { Back, Download, Lock, Unlock, Document, Tickets, Expand, Fold, ArrowLef
 import { useFlashMessages } from '@/Composables/useFlashMessages';
 import { usePermissions } from '@/Composables/usePermissions';
 import EmployeePeriodPanel from '@/Components/Payroll/EmployeePeriodPanel.vue';
+import CmiTag from '@/Components/Users/CmiTag.vue';
 
 const props = defineProps({
     period: Object,
@@ -371,7 +372,10 @@ const openPrePayroll = () => {
                             >
                                 <div class="flex items-center justify-between gap-3">
                                     <span>{{ collaboratorLabel(row) }}</span>
-                                    <el-tag v-if="row.is_technician" size="small" type="info" effect="plain">Técnico</el-tag>
+                                    <div class="flex items-center gap-1">
+                                        <CmiTag v-if="row.is_cmi" />
+                                        <el-tag v-if="row.is_technician" size="small" type="info" effect="plain">Técnico</el-tag>
+                                    </div>
                                 </div>
                             </el-option>
                         </el-select>
@@ -419,7 +423,10 @@ const openPrePayroll = () => {
                                         {{ initials(row.name) }}
                                     </div>
                                     <div>
-                                        <p class="font-semibold text-gray-800 dark:text-gray-200">{{ row.name }}</p>
+                                        <div class="flex items-center gap-2">
+                                            <p class="font-semibold text-gray-800 dark:text-gray-200">{{ row.name }}</p>
+                                            <CmiTag v-if="row.is_cmi" />
+                                        </div>
                                         <p class="text-xs text-gray-500 font-normal">
                                             {{ row.employee_number || 'Sin número' }}
                                             <template v-if="row.position"> · {{ row.position }}</template>

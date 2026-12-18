@@ -77,7 +77,7 @@ class PayslipService
         }
 
         return $period->payslips()
-            ->with(['user:id,name', 'user.payrollProfile', 'user.technician', 'lines', 'days'])
+            ->with(['user:id,name,is_cmi', 'user.payrollProfile', 'user.technician', 'lines', 'days'])
             ->when($userIds !== [], fn ($query) => $query->whereIn('user_id', $userIds))
             ->get()
             ->sortBy(fn (Payslip $payslip) => mb_strtolower((string) $payslip->user?->name))
@@ -94,6 +94,7 @@ class PayslipService
             'id' => $payslip->id,
             'user_id' => $payslip->user_id,
             'user_name' => $payslip->user?->name,
+            'user_is_cmi' => (bool) $payslip->user?->is_cmi,
             'employee_number' => $payslip->employee_number,
             'department' => $payslip->department,
             'position' => $payslip->user?->technician !== null ? 'Técnico' : $payslip->position,
@@ -153,6 +154,7 @@ class PayslipService
             'id' => null,
             'user_id' => $user->id,
             'user_name' => $user->name,
+            'user_is_cmi' => (bool) $user->is_cmi,
             'employee_number' => $snapshot['employee_number'],
             'department' => $snapshot['department'],
             'position' => $user->technician !== null ? 'Técnico' : $snapshot['position'],

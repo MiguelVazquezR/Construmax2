@@ -54,6 +54,7 @@ const form = useForm({
     phone: props.user.employee?.phone || '',
     photo: null,
     remove_photo: false,
+    is_cmi: Boolean(props.user.is_cmi),
 
     // Nómina y asistencia (opcional, según permisos)
     employee_number: profile.employee_number || '',
@@ -233,6 +234,15 @@ const submit = () => {
                                 <el-form-item label="Teléfono" prop="phone" :error="form.errors.phone" class="md:col-span-1">
                                     <el-input v-model="form.phone" />
                                 </el-form-item>
+                            </div>
+
+                            <!-- Empresa del colaborador -->
+                            <div class="flex items-center justify-between gap-3 rounded-lg border border-gray-100 dark:border-[#2b2b2e] bg-white dark:bg-[#1e1e20] px-3 py-2.5 mt-3">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-700 dark:text-gray-200">Colaborador CMI</p>
+                                    <p class="text-xs text-gray-400">Actívalo cuando el colaborador pertenezca a la empresa CMI.</p>
+                                </div>
+                                <el-switch v-model="form.is_cmi" style="--el-switch-on-color: #7e22ce;" />
                             </div>
                         </div>
 

@@ -28,6 +28,7 @@ class User extends Authenticatable
         'email',
         'password',
         'is_active', 
+        'is_cmi',
     ];
 
     protected $hidden = [
@@ -47,6 +48,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'is_cmi' => 'boolean',
             'deleted_at' => 'datetime',
         ];
     }

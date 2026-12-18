@@ -154,13 +154,14 @@ class PayrollPeriodController extends Controller
     {
         return Incident::query()
             ->overlapping($period->start_date, $period->end_date)
-            ->with('user:id,name')
+            ->with('user:id,name,is_cmi')
             ->orderBy('start_date')
             ->get()
             ->map(fn (Incident $incident) => [
                 'id' => $incident->id,
                 'user_id' => $incident->user_id,
                 'user_name' => $incident->user?->name,
+                'user_is_cmi' => (bool) $incident->user?->is_cmi,
                 'type' => $incident->type,
                 'type_label' => $incident->type_label,
                 'start_date' => $incident->start_date->toDateString(),
@@ -503,6 +504,7 @@ class PayrollPeriodController extends Controller
                 $result = $this->calculator->calculateFor($user, $period);
                 $totals = $result['totals'];
                 $isTechnician = $user->technician !== null;
+                $isCmi = (bool) $user->is_cmi;
 
                 $rows[] = $this->buildRow(
                     $user->id,
@@ -511,6 +513,7 @@ class PayrollPeriodController extends Controller
                     $result['snapshot']['department'],
                     $isTechnician ? 'Técnico' : $result['snapshot']['position'],
                     $isTechnician,
+                    $isCmi,
                     $totals,
                     null,
                     $result['snapshot']['termination_date'],
@@ -519,13 +522,14 @@ class PayrollPeriodController extends Controller
             }
         } else {
             $payslips = $period->payslips()
-                ->with(['user:id,name', 'user.payrollProfile', 'user.technician'])
+                ->with(['user:id,name,is_cmi', 'user.payrollProfile', 'user.technician'])
                 ->get()
                 ->sortBy(fn ($payslip) => mb_strtolower((string) $payslip->user?->name))
                 ->values();
 
             foreach ($payslips as $payslip) {
                 $isTechnician = $payslip->user?->technician !== null;
+                $isCmi = (bool) $payslip->user?->is_cmi;
 
                 $rows[] = $this->buildRow(
                     $payslip->user_id,
@@ -534,6 +538,7 @@ class PayrollPeriodController extends Controller
                     $payslip->department,
                     $isTechnician ? 'Técnico' : $payslip->position,
                     $isTechnician,
+                    $isCmi,
                     [
                         'days_worked' => (float) $payslip->days_worked,
                         'days_paid' => (float) $payslip->days_paid,
@@ -582,7 +587,7 @@ class PayrollPeriodController extends Controller
      * @param  array<string, mixed>  $totals
      * @return array<string, mixed>
      */
-    private function buildRow(int $userId, ?string $name, ?string $employeeNumber, ?string $department, ?string $position, bool $isTechnician, array $totals, ?int $payslipId, ?string $terminationDate = null, bool $attendanceTracked = true): array
+    private function buildRow(int $userId, ?string $name, ?string $employeeNumber, ?string $department, ?string $position, bool $isTechnician, bool $isCmi, array $totals, ?int $payslipId, ?string $terminationDate = null, bool $attendanceTracked = true): array
     {
         return [
             'user_id' => $userId,
@@ -591,6 +596,7 @@ class PayrollPeriodController extends Controller
             'department' => $department,
             'position' => $position,
             'is_technician' => $isTechnician,
+            'is_cmi' => $isCmi,
             'termination_date' => $terminationDate,
             'attendance_tracked' => $attendanceTracked,
             'days_worked' => round((float) $totals['days_worked'], 2),

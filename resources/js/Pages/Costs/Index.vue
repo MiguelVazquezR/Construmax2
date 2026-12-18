@@ -14,6 +14,8 @@ const { catalogStatusType, catalogUpdatedTooltip } = useCatalogStatus();
 const props = defineProps({
     budgets: Object,
     filters: Object,
+    ticketStatuses: { type: Array, default: () => [] },
+    defaultTicketStatuses: { type: Array, default: () => [] },
     canTransfer: Boolean,
 });
 
@@ -24,15 +26,45 @@ const normalizeCatalogFilter = (value) => {
     return [value];
 };
 
+const normalizeStatusFilter = (value) => {
+    if (!value || (Array.isArray(value) && value.length === 0)) {
+        return [...props.defaultTicketStatuses];
+    }
+    if (Array.isArray(value)) return [...value];
+    if (value === 'all') return ['all'];
+    return [value];
+};
+
 const search = ref(props.filters.search || '');
 const catalogFilter = ref(normalizeCatalogFilter(props.filters.catalog));
 const branchFilter = ref(props.filters.branch || '');
+const statusFilter = ref(normalizeStatusFilter(props.filters.statuses));
+
+// Handle "all" toggle logic in the multi-select
+const handleStatusChange = (value) => {
+    if (!value || value.length === 0) {
+        statusFilter.value = [...props.defaultTicketStatuses];
+        return;
+    }
+    if (value.includes('all')) {
+        if (value.length === 1) {
+            // Only "all" — keep it
+        } else if (value[value.length - 1] === 'all') {
+            // User just picked "all" → keep only "all"
+            statusFilter.value = ['all'];
+        } else {
+            // "all" was already selected, user added others → remove "all"
+            statusFilter.value = value.filter((status) => status !== 'all');
+        }
+    }
+};
 
 const fetchData = debounce(() => {
     router.get(route('costs.index'), {
         search: search.value,
         catalog: catalogFilter.value,
         branch: branchFilter.value,
+        statuses: statusFilter.value,
     }, {
         preserveState: true,
         preserveScroll: true,
@@ -40,7 +72,7 @@ const fetchData = debounce(() => {
     });
 }, 300);
 
-watch([search, catalogFilter, branchFilter], fetchData);
+watch([search, catalogFilter, branchFilter, statusFilter], fetchData);
 
 const formatCurrency = (value, currency = 'MXN') => {
     return new Intl.NumberFormat('es-MX', {
@@ -148,22 +180,27 @@ const submitTransfer = () => {
         <div class="space-y-4">
             <!-- Barra de Herramientas -->
             <div
-                class="bg-white dark:bg-[#1e1e20] p-4 rounded-lg shadow-sm border border-gray-100 dark:border-[#2b2b2e] flex flex-col lg:flex-row justify-between items-center gap-4">
+                class="bg-white dark:bg-[#1e1e20] p-3 rounded-lg shadow-sm border border-gray-100 dark:border-[#2b2b2e]">
 
-                <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto flex-1">
-                    <div class="w-full sm:w-80">
-                        <el-input v-model="search" placeholder="Buscar proyecto, cliente, folio ticket..." clearable
-                            prefix-icon="Search" />
-                    </div>
+                <div class="flex flex-col sm:flex-row sm:flex-nowrap items-center gap-2 w-full min-w-0">
+                    <el-input v-model="search" placeholder="Buscar proyecto, cliente, folio ticket..." clearable
+                        prefix-icon="Search" class="w-full sm:flex-1 sm:min-w-0" />
 
                     <el-input v-model="branchFilter" placeholder="Filtrar sucursal, unidad, país, región..." clearable
-                        prefix-icon="Search" class="w-full sm:w-64" />
+                        prefix-icon="Search" class="w-full sm:flex-1 sm:min-w-0" />
 
-                    <el-select v-model="catalogFilter" placeholder="Filtro de catálogo" multiple collapse-tags class="lg:!w-1/3">
+                    <el-select v-model="catalogFilter" placeholder="Filtro de catálogo" multiple collapse-tags
+                        class="w-full sm:flex-1 sm:min-w-0">
                         <el-option label="Sin catálogo" value="without" />
                         <el-option label="Pendientes de aprobación" value="pending" />
                         <el-option label="Pendientes de actualización" value="update" />
                         <el-option label="Aprobados" value="approved" />
+                    </el-select>
+
+                    <el-select v-model="statusFilter" placeholder="Estado del ticket" multiple collapse-tags
+                        collapse-tags-tooltip class="w-full sm:flex-1 sm:min-w-0" @change="handleStatusChange">
+                        <el-option label="Todos los estados" value="all" />
+                        <el-option v-for="status in ticketStatuses" :key="status" :label="status" :value="status" />
                     </el-select>
                 </div>
             </div>

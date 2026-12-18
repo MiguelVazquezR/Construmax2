@@ -61,6 +61,7 @@ const form = useForm({
     phone: props.technician.phone || '', 
     secondary_phone: props.technician.secondary_phone || '',
     is_internal: Boolean(props.technician.is_internal),
+    is_cmi: Boolean(props.technician.user?.is_cmi),
     status: props.technician.status, 
     
     // Geolocalización
